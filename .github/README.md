@@ -9,8 +9,7 @@
 [![Quickshell](https://img.shields.io/badge/Quickshell-ffb694?style=for-the-badge&logo=qt&logoColor=black)](https://quickshell.org)
 [![ML4W](https://img.shields.io/badge/based_on-ML4W-713718?style=for-the-badge)](https://github.com/mylinuxforwork/dotfiles)
 
-<!-- Add a screenshot: save it as .github/assets/screenshot.png and uncomment the line below -->
-<!-- <img src="assets/screenshot.png" alt="Desktop" width="100%"> -->
+<img src="assets/screenshot.png" alt="Desktop: waybar, kitty with fastfetch" width="100%">
 
 </div>
 
