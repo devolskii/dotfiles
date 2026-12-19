@@ -18,7 +18,7 @@
 ## ✨ Highlights
 
 - 🎨 **Colors follow the wallpaper.** [matugen](https://github.com/InioX/matugen) generates a Material You palette that kitty, waybar, rofi and the lock screen all pick up.
-- 🔐 **A login screen that matches the lock screen.** greetd runs a hand-written **Quickshell** login screen (in a minimal Hyprland) with the current wallpaper, matugen colors and avatar, plus sleep / restart / shut down buttons. Logging in starts Hyprland through uwsm.
+- 🔐 **A login screen that matches the lock screen.** greetd runs a hand-written **Quickshell** login screen (in a minimal Hyprland) with the current wallpaper, matugen colors and avatar, plus sleep / restart / shut down buttons. Logging in starts Hyprland through uwsm, via a small wrapper (`greetd-session.sh`) that logs each login to `/tmp/greetd-session-<uid>.log`.
 - 🔒 **Custom lock screen.** Also Quickshell: a blurred wallpaper, a large clock, an avatar wrapped in a live **cava audio ring** and a *Now Playing* card.
 - 👻 **Pac-Man progress bars in pacman.** `ILoveCandy` is drawn with real Nerd Font glyphs (`󰮯 • • •`) and keeps its chomping animation. A tiny `LD_PRELOAD` shim keeps them through pacman updates.
 - 🗂️ **Backed up as a bare git repo.** Every file stays where it lives, with no symlink farm.
@@ -164,7 +164,7 @@ systemctl --user enable --now qs-greeter-sync.path
 ~/.config/quickshell/greeter/sync-assets.sh
 ```
 
-The installer sets up greetd with the Quickshell login screen and turns off any other display manager. The sync unit copies the wallpaper, colors and avatar to `/var/lib/qs-greeter` whenever they change, so the login screen can read them. If the login screen ever fails, press Ctrl+Alt+F2, log in, and run `sudo ~/.config/quickshell/greeter/uninstall.sh`.
+The installer sets up greetd with the Quickshell login screen and turns off any other display manager. The sync unit copies the wallpaper, colors and avatar to `/var/lib/qs-greeter` whenever they change, so the login screen can read them. If logging in drops you back to the login screen, check `/tmp/greetd-session-$(id -u).log`. If the login screen itself fails, press Ctrl+Alt+F2, log in, and run `sudo ~/.config/quickshell/greeter/uninstall.sh`.
 </details>
 
 ## 🔄 Everyday use
