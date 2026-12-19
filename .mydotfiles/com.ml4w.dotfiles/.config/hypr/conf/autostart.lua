@@ -1,9 +1,6 @@
 hl.on("hyprland.start", function ()
     local HOME = os.getenv("HOME")
 
-    -- Lock right away: with tty1 autologin this is the login screen
-    hl.exec_cmd("quickshell -n -p " .. HOME .. "/.config/quickshell/lock/shell.qml")
-
     -- Read wallpaper app setting
     local wallpaper_app = "quickshell"
     local f = io.open(HOME .. "/.config/ml4w/settings/wallpaper-app", "r")

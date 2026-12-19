@@ -1,0 +1,12 @@
+[Unit]
+Description=Update the login screen when the wallpaper, colours or avatar change
+
+[Path]
+PathChanged=%h/.cache/ml4w/hyprland-dotfiles/current_wallpaper
+PathChanged=%h/.config/ml4w/colors/colors.json
+PathChanged=%h/.face
+PathChanged=%h/.face.icon
+Unit=qs-greeter-sync.service
+
+[Install]
+WantedBy=default.target

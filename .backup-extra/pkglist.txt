@@ -50,6 +50,7 @@ github-cli
 glava
 gnome-text-editor
 gnome-themes-extra
+greetd
 grim
 grimblast-git
 gst-plugin-pipewire

@@ -18,7 +18,8 @@
 ## ✨ Highlights
 
 - 🎨 **Colors follow the wallpaper.** [matugen](https://github.com/InioX/matugen) generates a Material You palette that kitty, waybar, rofi and the lock screen all pick up.
-- 🔒 **Boots straight to a custom lock screen.** tty1 logs in automatically, Hyprland starts through uwsm, and a hand-written **Quickshell** lock screen appears. It has a blurred wallpaper, a large clock, an avatar wrapped in a live **cava audio ring** and a *Now Playing* card.
+- 🔐 **A login screen that matches the lock screen.** greetd runs a hand-written **Quickshell** login screen (in a minimal Hyprland) with the current wallpaper, matugen colors and avatar, plus sleep / restart / shut down buttons. Logging in starts Hyprland through uwsm.
+- 🔒 **Custom lock screen.** Also Quickshell: a blurred wallpaper, a large clock, an avatar wrapped in a live **cava audio ring** and a *Now Playing* card.
 - 👻 **Pac-Man progress bars in pacman.** `ILoveCandy` is drawn with real Nerd Font glyphs (`󰮯 • • •`) and keeps its chomping animation. A tiny `LD_PRELOAD` shim keeps them through pacman updates.
 - 🗂️ **Backed up as a bare git repo.** Every file stays where it lives, with no symlink farm.
 
@@ -28,7 +29,7 @@
 |---|---|
 | **OS** | Arch Linux (`linux` kernel) |
 | **Compositor** | Hyprland, configured in Lua, launched with uwsm |
-| **Session start** | getty autologin on tty1 → `~/.zprofile` → uwsm |
+| **Login** | greetd + Quickshell login screen → uwsm |
 | **Lock screen** | Quickshell (custom QML) + hypridle |
 | **Bar** | Waybar |
 | **Launcher** | Rofi |
@@ -102,7 +103,7 @@
 ├── .mydotfiles/com.ml4w.dotfiles/   ← most configs; ~/.config/* symlinks here
 │   └── .config/
 │       ├── hypr/          Hyprland (Lua), hypridle, scripts
-│       ├── quickshell/    lock screen, wallpaper picker, overview
+│       ├── quickshell/    login + lock screens, wallpaper picker, overview
 │       ├── waybar/  rofi/  swaync/  wlogout/  nwg-dock-hyprland/
 │       ├── kitty/  fish/  ohmyposh/  fastfetch/  btop/
 │       └── matugen/  ml4w/  gtk-3.0/  gtk-4.0/  qt6ct/
@@ -113,8 +114,7 @@
 │   ├── pkglist-aur.txt    AUR packages
 │   ├── pacman.conf
 │   ├── pacman-candy.c     Nerd Font Pac-Man shim
-│   ├── pacman-wrapper     → /usr/local/bin/pacman
-│   └── getty-tty1-autologin.conf
+│   └── pacman-wrapper     → /usr/local/bin/pacman
 ├── .zshrc  .zprofile  .gitconfig
 └── .github/README.md      you are here
 ```
@@ -156,16 +156,15 @@ sudo cp pacman.conf /etc/pacman.conf   # has Color + ILoveCandy
 </details>
 
 <details>
-<summary><b>4. Boot to the lock screen</b></summary>
+<summary><b>4. Login screen</b></summary>
 
 ```sh
-sudo mkdir -p /etc/systemd/system/getty@tty1.service.d
-sed "s/USER/$USER/" ~/.backup-extra/getty-tty1-autologin.conf \
-  | sudo tee /etc/systemd/system/getty@tty1.service.d/autologin.conf
-sudo systemctl daemon-reload
+sudo ~/.config/quickshell/greeter/install.sh
+systemctl --user enable --now qs-greeter-sync.path
+~/.config/quickshell/greeter/sync-assets.sh
 ```
 
-`~/.zprofile` starts Hyprland on tty1, and Hyprland's autostart opens the Quickshell lock right away.
+The installer sets up greetd with the Quickshell login screen and turns off any other display manager. The sync unit copies the wallpaper, colors and avatar to `/var/lib/qs-greeter` whenever they change, so the login screen can read them. If the login screen ever fails, press Ctrl+Alt+F2, log in, and run `sudo ~/.config/quickshell/greeter/uninstall.sh`.
 </details>
 
 ## 🔄 Everyday use
