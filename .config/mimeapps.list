@@ -1,0 +1,37 @@
+[Default Applications]
+text/x-lua=org.gnome.TextEditor.desktop
+text/plain=org.gnome.TextEditor.desktop
+text/x-shellscript=org.gnome.TextEditor.desktop
+text/html=brave-browser.desktop
+x-scheme-handler/http=brave-browser.desktop
+x-scheme-handler/https=brave-browser.desktop
+x-scheme-handler/about=brave-browser.desktop
+x-scheme-handler/unknown=brave-browser.desktop
+application/pdf=okularApplication_xps.desktop
+image/jpeg=org.gnome.Loupe.desktop
+image/png=org.gnome.Loupe.desktop
+text/vnd.trolltech.linguist=org.gnome.TextEditor.desktop
+x-scheme-handler/webcal=brave-browser.desktop
+x-scheme-handler/claude-cli=claude-code-url-handler.desktop
+application/json=org.gnome.TextEditor.desktop
+x-scheme-handler/figma=figma-linux.desktop
+audio/mpeg=vlc.desktop
+x-scheme-handler/postman=Postman.desktop
+application/vnd.openxmlformats-officedocument.wordprocessingml.document=libreoffice-writer.desktop
+inode/directory=nemo.desktop
+application/x-gnome-saved-search=nemo.desktop
+x-scheme-handler/github-app=github-handler.desktop
+x-scheme-handler/ghapp=github-handler.desktop
+x-scheme-handler/gh=github-handler.desktop
+
+[Added Associations]
+text/x-lua=org.gnome.TextEditor.desktop;
+text/plain=org.gnome.TextEditor.desktop;
+text/x-shellscript=org.gnome.TextEditor.desktop;
+application/pdf=org.gnome.Evince.desktop;okularApplication_xps.desktop;
+image/jpeg=org.gnome.Loupe.desktop;
+image/png=org.gnome.Loupe.desktop;
+text/vnd.trolltech.linguist=org.gnome.TextEditor.desktop;
+application/json=org.gnome.TextEditor.desktop;
+audio/mpeg=spotify.desktop;vlc.desktop;
+application/vnd.openxmlformats-officedocument.wordprocessingml.document=libreoffice-writer.desktop;

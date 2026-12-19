@@ -1,0 +1,2 @@
+/* Makes this ML4W menu use the same style as the main rofi launcher. */
+@import "~/.config/rofi/config.rasi"

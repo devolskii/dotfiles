@@ -1,0 +1,4 @@
+#!/bin/sh
+# Runs the real pacman with Nerd Font Pac-Man progress bar glyphs.
+export LD_PRELOAD="/usr/local/lib/pacman-candy.so${LD_PRELOAD:+:$LD_PRELOAD}"
+exec /usr/bin/pacman "$@"

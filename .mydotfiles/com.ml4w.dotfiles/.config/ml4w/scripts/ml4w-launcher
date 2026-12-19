@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# Local rofi-based stand-in for the ml4w-launcher script that newer ML4W
+# waybar configs expect. An ML4W dotfiles update may replace it.
+#
+#   ml4w-launcher                      open the app launcher
+#   ml4w-launcher dmenu [--index] [-p PROMPT] [--rofi-args "..."] [--walker-args "..."]
+
+if [ "$1" != "dmenu" ]; then
+    exec rofi -show drun -replace
+fi
+shift
+
+args=(-dmenu -replace -i)
+while [ $# -gt 0 ]; do
+    case "$1" in
+    --index) args+=(-format i) ;;
+    -p) args+=(-p "$2"); shift ;;
+    --rofi-args)
+        read -ra extra <<<"$2"
+        args+=("${extra[@]}")
+        shift
+        ;;
+    --walker-args) shift ;; # only relevant for walker
+    *) args+=("$1") ;;
+    esac
+    shift
+done
+
+exec rofi "${args[@]}"

@@ -1,0 +1,93 @@
+{
+    // General Settings
+    "layer": "top",
+    "margin-bottom": 0,
+    "margin-left": 0,
+    "margin-right": 0,
+    "spacing": 0,
+    // Load Modules
+    "include": [
+        "~/.config/ml4w/settings/waybar-quicklinks.json",
+        "~/.config/waybar/modules.json"
+    ],
+    // Updates Count
+    "custom/updates": {
+        "format": "   {}",
+        "escape": true,
+        "return-type": "json",
+        "exec": "~/.config/ml4w/scripts/ml4w-check-system-updates",
+        "restart-interval": 60,
+        "on-click": "~/.config/ml4w/settings/installupdates.sh",
+        "on-click-right": "~/.config/ml4w/settings/software.sh"
+    },
+    // Clock (overrides modules.json for this theme)
+    "clock": {
+        "format": "{:%H:%M %a %d/%m}",
+        "on-click": "qs ipc call calendar toggle",
+        "timezone": "",
+        "tooltip": false
+    },
+    // Pulseaudio
+    "pulseaudio": {
+        // "scroll-step": 1, // %, can be a float
+        "format": "{icon}   {volume}%",
+        "format-bluetooth": "{volume}% {icon} {format_source}",
+        "format-bluetooth-muted": " {icon} {format_source}",
+        "format-muted": " {format_source}",
+        "format-source": "{volume}% ",
+        "format-source-muted": "",
+        "format-icons": {
+            "headphone": " ",
+            "hands-free": " ",
+            "headset": " ",
+            "phone": " ",
+            "portable": " ",
+            "car": " ",
+            "default": [
+                " ",
+                " ",
+                " "
+            ]
+        },
+        "on-click": "pavucontrol"
+    },
+    // Spotify (pinned launcher)
+    "custom/spotify": {
+        "format": "\uf1bc",
+        "tooltip-format": "Left: Open/focus Spotify\nRight: Play/Pause\nScroll: Next/Previous",
+        "on-click": "hyprctl clients -j | jq -e '.[] | select(.class | test(\"^[Ss]potify$\"))' >/dev/null && hyprctl dispatch focuswindow 'class:^([Ss]potify)$' || spotify",
+        "on-click-right": "playerctl -p spotify play-pause",
+        "on-scroll-up": "playerctl -p spotify previous",
+        "on-scroll-down": "playerctl -p spotify next"
+    },
+    // Modules Left
+    "modules-left": [
+        "custom/appmenuicon",
+        "hyprland/workspaces",
+        //"group/quicklinks",
+        "custom/empty"
+    ],
+    // Modules Center
+    "modules-center": [
+        "hyprland/window",
+        "custom/empty"
+    ],
+    // Modules Right    
+    "modules-right": [
+        "custom/spotify",
+        "custom/updates",
+        "pulseaudio",
+        //"backlight",
+        "bluetooth",
+        "network",
+        "battery",
+        "power-profiles-daemon",
+        "group/hardware",
+        "group/tools",
+        "custom/exit",
+        "clock",
+        "tray",
+        "custom/notification",
+        "custom/ml4w-welcome"
+    ]
+}

@@ -1,0 +1,196 @@
+#  Rounded "pill" prompt. Uses ANSI color names so it follows your matugen
+#  wallpaper colors in kitty. Needs a Nerd Font (JetBrainsMono Nerd Font).
+#  Glyphs are written as \u escapes so editors can't mangle them.
+console_title_template = '{{ .Shell }} in {{ .Folder }}'
+version = 3
+final_space = true
+
+[transient_prompt]
+  template = "\u276f "
+  background = 'transparent'
+  foreground_templates = ['{{if gt .Code 0}}red{{end}}', '{{if eq .Code 0}}magenta{{end}}']
+
+[secondary_prompt]
+  template = "\u2570\u2500\u276f\u276f "
+  foreground = 'magenta'
+  background = 'transparent'
+
+# ── Line 1 ──────────────────────────────────────────────
+[[blocks]]
+  type = 'prompt'
+  alignment = 'left'
+  newline = true
+
+  [[blocks.segments]]
+    type = 'text'
+    style = 'plain'
+    foreground = 'magenta'
+    background = 'transparent'
+    template = "\u256d\u2500"
+
+  [[blocks.segments]]
+    type = 'os'
+    style = 'diamond'
+    leading_diamond = "\ue0b6"
+    trailing_diamond = "\ue0b4"
+    foreground = 'black'
+    background = 'magenta'
+    template = '{{ .Icon }} '
+
+  [[blocks.segments]]
+    type = 'path'
+    style = 'diamond'
+    leading_diamond = " \ue0b6"
+    trailing_diamond = "\ue0b4"
+    foreground = 'black'
+    background = 'blue'
+    template = "\uf07c {{ .Path }}"
+
+    [blocks.segments.properties]
+      style = 'agnoster_short'
+      max_depth = 3
+      home_icon = '~'
+
+  [[blocks.segments]]
+    type = 'git'
+    style = 'diamond'
+    leading_diamond = " \ue0b6"
+    trailing_diamond = "\ue0b4"
+    foreground = 'black'
+    background = 'green'
+    background_templates = [
+      '{{ if or (.Working.Changed) (.Staging.Changed) }}yellow{{ end }}',
+      '{{ if or (gt .Ahead 0) (gt .Behind 0) }}cyan{{ end }}',
+    ]
+    template = "{{ .HEAD }}{{ if .Staging.Changed }} \uf046 {{ .Staging.String }}{{ end }}{{ if .Working.Changed }} \uf044 {{ .Working.String }}{{ end }}{{ if gt .Ahead 0 }} \u21e1{{ .Ahead }}{{ end }}{{ if gt .Behind 0 }} \u21e3{{ .Behind }}{{ end }}"
+
+    [blocks.segments.properties]
+      fetch_status = true
+      branch_icon = "\ue0a0 "
+
+  # Shown only in folders with Python / Node project files.
+  [[blocks.segments]]
+    type = 'python'
+    style = 'diamond'
+    leading_diamond = " \ue0b6"
+    trailing_diamond = "\ue0b4"
+    foreground = 'black'
+    background = 'bright_yellow'
+    template = "\ue73c {{ .Major }}.{{ .Minor }}{{ if .Venv }} ({{ .Venv }}){{ end }}"
+
+    [blocks.segments.properties]
+      fetch_virtual_env = true
+      display_mode = 'files'
+
+  [[blocks.segments]]
+    type = 'node'
+    style = 'diamond'
+    leading_diamond = " \ue0b6"
+    trailing_diamond = "\ue0b4"
+    foreground = 'black'
+    background = 'bright_green'
+    template = "\ue718 {{ .Major }}.{{ .Minor }}"
+
+    [blocks.segments.properties]
+      display_mode = 'files'
+
+  [[blocks.segments]]
+    type = 'go'
+    style = 'diamond'
+    leading_diamond = " \ue0b6"
+    trailing_diamond = "\ue0b4"
+    foreground = 'black'
+    background = 'bright_cyan'
+    template = "\ue627 {{ .Major }}.{{ .Minor }}"
+
+    [blocks.segments.properties]
+      display_mode = 'files'
+
+  [[blocks.segments]]
+    type = 'rust'
+    style = 'diamond'
+    leading_diamond = " \ue0b6"
+    trailing_diamond = "\ue0b4"
+    foreground = 'black'
+    background = 'bright_red'
+    template = "\ue7a8 {{ .Major }}.{{ .Minor }}"
+
+    [blocks.segments.properties]
+      display_mode = 'files'
+
+  # Shown whenever a kubeconfig has a current context (read directly, no kubectl call).
+  [[blocks.segments]]
+    type = 'kubectl'
+    style = 'diamond'
+    leading_diamond = " \ue0b6"
+    trailing_diamond = "\ue0b4"
+    foreground = 'black'
+    background = 'bright_magenta'
+    template = "\U000f10fe {{ .Context }}{{ if and .Namespace (ne .Namespace \"default\") }}:{{ .Namespace }}{{ end }}"
+
+    [blocks.segments.properties]
+      parse_kubeconfig = true
+
+  # Shown when an AWS profile is active (AWS_PROFILE / AWS_DEFAULT_PROFILE).
+  [[blocks.segments]]
+    type = 'aws'
+    style = 'diamond'
+    leading_diamond = " \ue0b6"
+    trailing_diamond = "\ue0b4"
+    foreground = 'black'
+    background = 'bright_white'
+    template = "\uf0ef {{ .Profile }}{{ if .Region }}@{{ .Region }}{{ end }}"
+
+    [blocks.segments.properties]
+      display_default = false
+
+  [[blocks.segments]]
+    type = 'docker'
+    style = 'diamond'
+    leading_diamond = " \ue0b6"
+    trailing_diamond = "\ue0b4"
+    foreground = 'black'
+    background = 'bright_blue'
+    template = "\uf308 {{ if and .Context (ne .Context \"default\") }}{{ .Context }}{{ else }}docker{{ end }}"
+
+    [blocks.segments.properties]
+      display_mode = 'files'
+
+# ── Right side ──────────────────────────────────────────
+[[blocks]]
+  type = 'rprompt'
+  overflow = 'hidden'
+
+  [[blocks.segments]]
+    type = 'executiontime'
+    style = 'plain'
+    foreground = 'yellow'
+    background = 'transparent'
+    template = "\U000f13ab {{ .FormattedMs }} "
+
+    [blocks.segments.properties]
+      threshold = 3000
+      style = 'austin'
+
+  [[blocks.segments]]
+    type = 'time'
+    style = 'plain'
+    foreground = 'bright_black'
+    background = 'transparent'
+    template = "\uf017 {{ .CurrentDate | date .Format }}"
+
+    [blocks.segments.properties]
+      time_format = '15:04'
+
+# ── Line 2 ──────────────────────────────────────────────
+[[blocks]]
+  type = 'prompt'
+  alignment = 'left'
+  newline = true
+
+  [[blocks.segments]]
+    type = 'text'
+    style = 'plain'
+    background = 'transparent'
+    foreground_templates = ['{{if gt .Code 0}}red{{end}}', '{{if eq .Code 0}}magenta{{end}}']
+    template = "\u2570\u2500\u276f"
