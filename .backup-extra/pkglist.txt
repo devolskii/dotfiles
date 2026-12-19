@@ -139,7 +139,6 @@ rofi-emoji
 rsync
 rust
 scrcpy
-sddm
 slurp
 smartmontools
 snapd
