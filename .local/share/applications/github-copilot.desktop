@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=GitHub Copilot
+Comment=GitHub Copilot desktop app
+Exec="/home/devolskii/Downloads/GitHub-Copilot-linux-x64.AppImage" %u
+Icon=github-copilot
+Terminal=false
+Categories=Development;
+MimeType=x-scheme-handler/github-app;x-scheme-handler/ghapp;x-scheme-handler/gh;
+StartupWMClass=github
