@@ -131,7 +131,14 @@ fi
 
 # Check if waybar-disabled file exists
 if [ ! -f $HOME/.config/ml4w/settings/waybar-disabled ]; then
-    HYPRLAND_SIGNATURE=$(hyprctl instances -j | jq -r '.[0].instance')
+    # At login Hyprland's socket may not be ready yet: retry for up to ~10s,
+    # otherwise waybar starts with an empty signature and shows no workspaces.
+    HYPRLAND_SIGNATURE="$HYPRLAND_INSTANCE_SIGNATURE"
+    for _ in $(seq 1 20); do
+        [ -n "$HYPRLAND_SIGNATURE" ] && [ "$HYPRLAND_SIGNATURE" != "null" ] && break
+        HYPRLAND_SIGNATURE=$(hyprctl instances -j 2>/dev/null | jq -r '.[0].instance // empty')
+        sleep 0.5
+    done
     HYPRLAND_INSTANCE_SIGNATURE="$HYPRLAND_SIGNATURE" waybar -c ~/.config/waybar/themes${arrThemes[0]}/$config_file -s ~/.config/waybar/themes${arrThemes[1]}/$style_file &
     # env GTK_DEBUG=interactive waybar -c ~/.config/waybar/themes${arrThemes[0]}/$config_file -s ~/.config/waybar/themes${arrThemes[1]}/$style_file &
 else

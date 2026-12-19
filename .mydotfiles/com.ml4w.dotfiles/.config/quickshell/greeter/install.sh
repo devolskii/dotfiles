@@ -14,6 +14,7 @@ pacman -S --needed --noconfirm greetd
 install -d -m 755 /etc/greetd/quickshell
 install -m 644 "$src"/*.qml /etc/greetd/quickshell/
 install -m 644 "$src/hyprland.lua" /etc/greetd/hyprland.lua
+install -m 755 "$src/greetd-session.sh" /etc/greetd/greetd-session.sh
 
 # 3. Wallpaper/colour/avatar drop-off, written by your session, read by the greeter
 install -d -m 755 -o "$owner" -g "$(id -gn "$owner")" /var/lib/qs-greeter

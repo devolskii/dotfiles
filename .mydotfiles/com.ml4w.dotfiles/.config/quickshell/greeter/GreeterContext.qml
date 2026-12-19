@@ -12,7 +12,7 @@ Scope {
     signal launched
 
     // The command greetd runs as the user once they are logged in.
-    readonly property var sessionCommand: ["/bin/sh", "-lc", "exec uwsm start hyprland.desktop"]
+    readonly property var sessionCommand: ["/etc/greetd/greetd-session.sh"]
 
     property var users: []
     property int userIndex: 0
