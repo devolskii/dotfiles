@@ -1,0 +1,228 @@
+--- a/src/nemo-view.c
++++ b/src/nemo-view.c
+@@ -330,6 +330,10 @@
+     GHashTable *filter_score_cache;
+     GtkWidget *filter_key_widget;
+     GtkWidget *filter_bar;
++
++    /* Type-to-jump */
++    gchar *jump_text;
++    gint64 jump_time;
+ };
+ 
+ typedef struct {
+@@ -3070,6 +3074,7 @@
+     g_clear_pointer (&view->details->detail_string, g_free);
+ 
+     reset_filter_state (view);
++    g_clear_pointer (&view->details->jump_text, g_free);
+     g_clear_weak_pointer (&view->details->filter_key_widget);
+     g_clear_weak_pointer (&view->details->filter_bar);
+ 
+@@ -11158,27 +11163,178 @@
+     return TRUE;
+ }
+ 
++/* Type-to-jump: typing selects the first file whose name starts with the typed
++ * text, instead of filtering the view. A pause starts over, and repeating
++ * a single letter steps through the files starting with it. */
++#define JUMP_TIMEOUT (1 * G_USEC_PER_SEC)
++
++static gboolean
++jump_pending (NemoView *view)
++{
++    return view->details->jump_text != NULL &&
++           g_get_monotonic_time () - view->details->jump_time < JUMP_TIMEOUT;
++}
++
++static gchar *
++jump_normalize (const gchar *text)
++{
++    gchar *folded = g_utf8_casefold (text, -1);
++    gchar *result = g_utf8_normalize (folded, -1, G_NORMALIZE_ALL);
++
++    g_free (folded);
++    return result != NULL ? result : g_strdup (text);
++}
++
++/* First file in view order starting with @prefix. If @after is given, the
++ * first one following it, wrapping around at the end. */
++static NemoFile *
++jump_find (NemoView *view, GList *files, const gchar *prefix, NemoFile *after)
++{
++    NemoViewClass *klass = NEMO_VIEW_CLASS (G_OBJECT_GET_CLASS (view));
++    NemoFile *first = NULL, *next = NULL;
++    GList *l;
++
++    for (l = files; l != NULL; l = l->next) {
++        NemoFile *file = l->data;
++        gchar *name, *normalized;
++        gboolean matches;
++
++        if (!nemo_view_should_show_file (view, file)) {
++            continue;
++        }
++
++        name = nemo_file_get_display_name (file);
++        if (name == NULL) {
++            continue;
++        }
++
++        normalized = jump_normalize (name);
++        matches = g_str_has_prefix (normalized, prefix);
++        g_free (normalized);
++        g_free (name);
++
++        if (!matches) {
++            continue;
++        }
++
++        if (first == NULL || klass->compare_files (view, file, first) < 0) {
++            first = file;
++        }
++
++        if (after != NULL && file != after &&
++            klass->compare_files (view, file, after) > 0 &&
++            (next == NULL || klass->compare_files (view, file, next) < 0)) {
++            next = file;
++        }
++    }
++
++    return next != NULL ? next : first;
++}
++
++static gboolean
++is_repeated_char (const gchar *text)
++{
++    gunichar c = g_utf8_get_char (text);
++
++    for (; *text != '\0'; text = g_utf8_next_char (text)) {
++        if (g_utf8_get_char (text) != c) {
++            return FALSE;
++        }
++    }
++
++    return TRUE;
++}
++
++static void
++jump_to_text (NemoView *view, const gchar *text)
++{
++    GList *files, *selection;
++    NemoFile *match = NULL;
++    gchar *new_text, *prefix;
++
++    new_text = g_strconcat (jump_pending (view) ? view->details->jump_text : "", text, NULL);
++    g_free (view->details->jump_text);
++    view->details->jump_text = new_text;
++    view->details->jump_time = g_get_monotonic_time ();
++
++    if (view->details->model == NULL || new_text[0] == '\0') {
++        return;
++    }
++
++    files = nemo_directory_get_file_list (view->details->model);
++    prefix = jump_normalize (new_text);
++
++    if (g_utf8_strlen (new_text, -1) > 1) {
++        match = jump_find (view, files, prefix, NULL);
++    }
++
++    if (match == NULL && is_repeated_char (new_text)) {
++        gchar *letter = g_utf8_substring (new_text, 0, 1);
++
++        g_free (prefix);
++        prefix = jump_normalize (letter);
++        g_free (letter);
++
++        selection = nemo_view_get_selection (view);
++        if (selection != NULL) {
++            gchar *name = nemo_file_get_display_name (selection->data);
++            gchar *normalized = jump_normalize (name != NULL ? name : "");
++
++            if (g_str_has_prefix (normalized, prefix)) {
++                match = jump_find (view, files, prefix, selection->data);
++            }
++
++            g_free (normalized);
++            g_free (name);
++        }
++        nemo_file_list_free (selection);
++
++        if (match == NULL) {
++            match = jump_find (view, files, prefix, NULL);
++        }
++    }
++
++    if (match != NULL) {
++        GtkWidget *widget = view->details->filter_key_widget;
++
++        selection = g_list_prepend (NULL, match);
++        nemo_view_set_selection (view, selection);
++        g_list_free (selection);
++
++        /* Move the list view's cursor too, so the arrow keys carry on from here. */
++        if (GTK_IS_TREE_VIEW (widget)) {
++            GtkTreeSelection *tree_selection = gtk_tree_view_get_selection (GTK_TREE_VIEW (widget));
++            GList *rows = gtk_tree_selection_get_selected_rows (tree_selection, NULL);
++
++            if (rows != NULL) {
++                gtk_tree_view_set_cursor (GTK_TREE_VIEW (widget), rows->data, NULL, FALSE);
++            }
++            g_list_free_full (rows, (GDestroyNotify) gtk_tree_path_free);
++        } else {
++            nemo_view_reveal_selection (view);
++        }
++    }
++
++    g_free (prefix);
++    nemo_file_list_free (files);
++}
++
+ static void
+ filter_bar_commit_cb (NemoFilterBar *bar,
+                       const gchar   *text,
+                       NemoView      *view)
+ {
+-    gchar *new_text;
+-
+     /* Commits can also arrive without a key press, e.g. when focus moves
+      * to the rename entry. */
+     if (!filter_allowed (view)) {
+         return;
+     }
+ 
+-    if (!view->details->filter_active && is_whitespace (text)) {
++    if (!jump_pending (view) && is_whitespace (text)) {
+         return;
+     }
+ 
+-    new_text = g_strconcat (view->details->filter_text != NULL ? view->details->filter_text : "",
+-                            text, NULL);
+-    nemo_view_set_filter_text (view, new_text);
+-    g_free (new_text);
++    jump_to_text (view, text);
+ }
+ 
+ static gboolean
+@@ -11361,7 +11517,7 @@
+ 
+     /* Space only continues a filter, so leave it to the view otherwise. */
+     if (event->keyval == GDK_KEY_space && !modified &&
+-        !view->details->filter_active &&
++        !jump_pending (view) &&
+         (bar == NULL || !nemo_filter_bar_has_preedit (bar))) {
+         return FALSE;
+     }
+--- a/libnemo-private/nemo-icon-container.c
++++ b/libnemo-private/nemo-icon-container.c
+@@ -6408,6 +6408,9 @@
+ 		/* if only one item has been selected, use it as range
+ 		 * selection base (cf. handle_icon_button_press) */
+ 		if (g_list_length (selection) == 1) {
++			/* let the arrow keys carry on from the new selection */
++			clear_keyboard_focus (container);
++			clear_keyboard_rubberband_start (container);
+ 			container->details->range_selection_base_icon = selected_icon;
+ 		}
+ 

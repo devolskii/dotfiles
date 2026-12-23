@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Nemo with type-to-jump; uses the stock one if the nemo package has changed since the build.
+# Rebuild with ~/.local/share/nemo-jump/rebuild.sh
+dir="$HOME/.local/share/nemo-jump"
+if [[ -x "$dir/nemo" && "$(pacman -Q nemo 2>/dev/null)" == "nemo $(cat "$dir/version" 2>/dev/null)" ]]; then
+    exec "$dir/nemo" "$@"
+fi
+exec /usr/bin/nemo "$@"
