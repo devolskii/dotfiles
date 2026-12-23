@@ -47,3 +47,20 @@ hl.window_rule({
 	match = { class = "^(xdm-app)$", title = "^(Xtreme Download Manager)$" },
 	size = "820 500",
 })
+
+-- Float the NBFC fan control GUI (nbfc-gtk). Its class is the generic
+-- "python3", so match the window title as well.
+hl.window_rule({
+	name = "float-nbfc",
+	match = { class = "^(python3)$", title = "^(NBFC Client)$" },
+	float = true,
+	center = true,
+})
+
+-- Wake the screens on any key press or mouse movement, without relying on hypridle
+hl.config({
+	misc = {
+		key_press_enables_dpms = true,
+		mouse_move_enables_dpms = true,
+	},
+})
