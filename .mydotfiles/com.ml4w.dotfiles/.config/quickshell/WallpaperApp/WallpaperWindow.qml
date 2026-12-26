@@ -142,6 +142,12 @@ PanelWindow {
         root.wallpaperFolder = dirString.replace(/~|\$HOME/g, Quickshell.env("HOME"))
     }
 
+    // Clear and restore the folder so FolderListModel rescans it, even if it was missing before
+    function reloadWallpapers(): void {
+        root.wallpaperFolder = ""
+        Qt.callLater(() => updateWallpaperFolder(wallpaperDirSettingFileHandler.text().trim()))
+    }
+
     function updateTransitionEffect(effectString): void {
         const cleaned = effectString.trim();
         if (root.transitionEffects.indexOf(cleaned) !== -1) {
@@ -418,7 +424,7 @@ PanelWindow {
                         ML4WMenuItem { 
                             text: "Reload Images"
                             onClicked: {
-                                folderLoader.running = true;
+                                root.reloadWallpapers()
                             } 
                         }
 
@@ -638,9 +644,9 @@ PanelWindow {
                     nameFilters: {
                         let s = searchInput.text.trim();
                         if (s === "") {
-                            return ["*.jpg", "*.jpeg", "*.png"];
+                            return ["*.jpg", "*.jpeg", "*.png", "*.webp"];
                         }
-                        return ["*" + s + "*.jpg", "*" + s + "*.jpeg", "*" + s + "*.png"];
+                        return ["*" + s + "*.jpg", "*" + s + "*.jpeg", "*" + s + "*.png", "*" + s + "*.webp"];
                     }
 
                     onCountChanged: {
