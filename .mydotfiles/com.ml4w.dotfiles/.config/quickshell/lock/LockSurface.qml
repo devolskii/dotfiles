@@ -2,25 +2,18 @@ import QtQuick
 import QtQuick.Effects
 import QtQuick.Layouts
 import Quickshell
-import Quickshell.Io
 
 Item {
     id: root
     required property LockContext context
     required property AudioLevels audio
+    required property string wallpaperPath
 
     readonly property string userName: Quickshell.env("USER") ?? ""
     // Layout is designed for 1080p and scales with the monitor.
     readonly property real unit: Math.max(0.4, height / 1080)
 
     // ---- Background -------------------------------------------------------
-    FileView {
-        id: wallpaperPath
-        path: Quickshell.env("HOME") + "/.cache/ml4w/hyprland-dotfiles/current_wallpaper"
-        blockLoading: true
-        printErrors: false
-    }
-
     Rectangle {
         anchors.fill: parent
         gradient: Gradient {
@@ -34,7 +27,7 @@ Item {
         anchors.fill: parent
         visible: false
         source: {
-            const p = wallpaperPath.text().trim();
+            const p = root.wallpaperPath;
             return p ? "file://" + p.split("/").map(encodeURIComponent).join("/") : "";
         }
         sourceSize.height: 1080

@@ -19,6 +19,7 @@ ShellRoot {
     }
 
     AudioLevels { id: audioLevels }
+    Wallpapers { id: wallpapers }
 
     WlSessionLock {
         id: lock
@@ -28,12 +29,14 @@ ShellRoot {
         onLockedChanged: if (!locked) Qt.quit()
 
         WlSessionLockSurface {
+            id: surface
             color: Theme.surface
 
             LockSurface {
                 anchors.fill: parent
                 context: authContext
                 audio: audioLevels
+                wallpaperPath: wallpapers.pathFor(surface.screen?.name ?? "")
             }
         }
     }
