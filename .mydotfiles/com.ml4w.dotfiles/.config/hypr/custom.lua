@@ -57,6 +57,15 @@ hl.window_rule({
 	center = true,
 })
 
+-- Float the Tinder web app (installed from Brave)
+hl.window_rule({
+	name = "float-tinder",
+	match = { class = "^(brave-gcllhdajppcooabdfabeijhbkbegeaof-Default)$" },
+	float = true,
+	center = true,
+	size = "1100 800",
+})
+
 -- Wake the screens on any key press or mouse movement, without relying on hypridle
 hl.config({
 	misc = {
