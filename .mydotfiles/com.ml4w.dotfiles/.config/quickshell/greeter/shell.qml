@@ -24,11 +24,13 @@ ShellRoot {
         onLockedChanged: if (!locked) Qt.quit()
 
         WlSessionLockSurface {
+            id: surface
             color: Theme.surface
 
             GreeterSurface {
                 anchors.fill: parent
                 context: greeterContext
+                monitor: surface.screen?.name ?? ""
             }
         }
     }

@@ -5,6 +5,7 @@ import Quickshell
 Item {
     id: root
     required property GreeterContext context
+    required property string monitor
 
     // Layout is designed for 1080p and scales with the monitor.
     readonly property real unit: Math.max(0.4, height / 1080)
@@ -23,7 +24,10 @@ Item {
         id: wallpaper
         anchors.fill: parent
         visible: false
-        source: "file:///var/lib/qs-greeter/wallpaper.jpg"
+        // This monitor's wallpaper, or the last one set if it has none.
+        property bool useShared: false
+        source: "file:///var/lib/qs-greeter/wallpaper" + (useShared || !root.monitor ? "" : "-" + root.monitor) + ".jpg"
+        onStatusChanged: if (status === Image.Error && !useShared) Qt.callLater(() => useShared = true)
         sourceSize.height: 1080
         fillMode: Image.PreserveAspectCrop
         asynchronous: true
