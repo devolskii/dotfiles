@@ -1,0 +1,4 @@
+#!/bin/sh
+# Run Spotify on the discrete GPU (RX 560, 01:00.0)
+export DRI_PRIME=1
+exec /usr/bin/spotify "$@"
