@@ -2,7 +2,7 @@
 Type=Application
 Name=GitHub Copilot
 Comment=GitHub Copilot desktop app
-Exec="/home/devolskii/Downloads/GitHub-Copilot-linux-x64.AppImage" %u
+Exec="/home/devolskii/.local/opt/github-copilot/GitHub-Copilot-linux-x64.AppImage" %u
 Icon=github-copilot
 Terminal=false
 Categories=Development;
