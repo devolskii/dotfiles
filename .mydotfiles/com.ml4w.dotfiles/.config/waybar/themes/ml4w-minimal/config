@@ -60,6 +60,13 @@
         "on-scroll-up": "playerctl -p spotify previous",
         "on-scroll-down": "playerctl -p spotify next"
     },
+    // Antigravity IDE (pinned launcher)
+    "custom/antigravity": {
+        "format": " ",
+        "tooltip-format": "Left: Open/focus Antigravity IDE\nRight: New window",
+        "on-click": "hyprctl clients -j | jq -e 'any(.[]; .class == \"antigravity-ide\")' >/dev/null && hyprctl dispatch \"hl.dsp.focus({window = 'class:^(antigravity-ide)$'})\" || ~/.local/bin/antigravity-ide",
+        "on-click-right": "~/.local/bin/antigravity-ide --new-window"
+    },
     // Modules Left
     "modules-left": [
         "custom/appmenuicon",
@@ -74,6 +81,7 @@
     ],
     // Modules Right    
     "modules-right": [
+        "custom/antigravity",
         "custom/spotify",
         "custom/updates",
         "pulseaudio",

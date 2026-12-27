@@ -465,3 +465,16 @@ window#waybar.empty #window {
     color: #1DB954;
     margin: 0px 15px 0px 0px;
 }
+
+/* -----------------------------------------------------
+ * Custom Antigravity (pinned)
+ * ----------------------------------------------------- */
+
+#custom-antigravity {
+    margin: 0px 15px 0px 0px;
+    padding-right: 18px;
+    background-image: url("../../assets/antigravity-icon.png");
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: 18px 18px;
+}
